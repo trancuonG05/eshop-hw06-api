@@ -1,0 +1,11 @@
+node_modules/
+*.log
+*.tmp
+temp_*
+.DS_Store
+Thumbs.db
+plan.md
+.env*
+*.private.*
+notes*
+
