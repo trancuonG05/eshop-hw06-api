@@ -382,6 +382,85 @@
               }
             }
           ]
+        },
+        {
+          "name": "Setup-04: Create Second Pending Order",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{user_token}}" }
+            ],
+            "url": { "raw": "{{baseUrl}}/api/checkout", "host": ["{{baseUrl}}"], "path": ["api", "checkout"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"total_amount\": 300000,\n  \"shipping_address\": \"227 Nguyen Van Cu, Q5, HCMC\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Create second order succeeds', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+                  "pm.environment.set('ci_canceled_order_id', pm.response.json().orderId);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Setup-05: Cancel Second Order",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+            ],
+            "url": { "raw": "{{baseUrl}}/api/admin/orders/{{ci_canceled_order_id}}/status", "host": ["{{baseUrl}}"], "path": ["api", "admin", "orders", "{{ci_canceled_order_id}}", "status"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"canceled\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Cancel order succeeds', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC-API3-37: Reject invalid transition canceled -> delivered",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+            ],
+            "url": { "raw": "{{baseUrl}}/api/admin/orders/{{ci_canceled_order_id}}/status", "host": ["{{baseUrl}}"], "path": ["api", "admin", "orders", "{{ci_canceled_order_id}}", "status"] },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"delivered\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC-API3-37: Status is 400 (cannot deliver canceled order)', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
         }
       ]
     }

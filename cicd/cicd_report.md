@@ -26,8 +26,8 @@ The API test suite is integrated into **GitHub Actions** via `.github/workflows/
 ## 2. Sample Pipeline Runs
 
 ### Run 1 — All Test Cases Passing (Green Build)
-- **Commit:** `<TODO: commit SHA & GitHub commit URL>`
-- **Workflow Run:** `<TODO: GitHub Actions run URL>`
+- **Commit:** [`e6d9620`](https://github.com/trancuonG05/eshop-hw06-api/commit/e6d9620e62d8c2271bbcc5586327b5437e662dfa)
+- **Workflow Run:** [`47838127453`](https://github.com/trancuonG05/eshop-hw06-api/actions/runs/47838127453)
 - **Result:** All **13 requests / 14 assertions** passed (exit code `0`), covering Setup, `PUT /api/users/me`, `POST /api/apply-coupon`, and `PUT /api/admin/orders/:id/status`.
 - **Screenshot:**
   - `../evidence/screenshots/cicd_pass.png` *(add screenshot after Run 1 completes)*
