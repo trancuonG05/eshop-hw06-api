@@ -1,0 +1,68 @@
+name: HW06 API Regression Tests
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  api-tests:
+    name: Newman API Test Suite (23120225)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout HW06 repository
+        uses: actions/checkout@v4
+
+      - name: Checkout EShop SUT repository
+        uses: actions/checkout@v4
+        with:
+          repository: SoftwareTesting-Group13/eshop-sut-homework
+          ref: main
+          path: sut
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install SUT backend dependencies
+        working-directory: sut/backend
+        run: npm install
+
+      - name: Install Newman and HTML reporter
+        run: npm install -g newman newman-reporter-htmlextra
+
+      - name: Start EShop SUT backend server
+        working-directory: sut/backend
+        run: |
+          nohup node server.js > /tmp/sut.log 2>&1 &
+          echo "Waiting for SUT backend on port 3000..."
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:3000/api/products >/dev/null; then
+              echo "SUT backend is ready."
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "SUT backend failed to start:"
+          cat /tmp/sut.log
+          exit 1
+
+      - name: Run Newman API tests
+        run: |
+          mkdir -p results/cicd
+          newman run postman/HW06_CICD_Gate.postman_collection.json \
+            -e postman/eshop_local.postman_environment.json \
+            --env-var baseUrl=http://127.0.0.1:3000 \
+            --reporters cli,htmlextra \
+            --reporter-htmlextra-export results/cicd/newman_cicd_report.html
+
+      - name: Upload Newman HTML report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: newman-cicd-report
+          path: results/cicd/newman_cicd_report.html
