@@ -30,13 +30,15 @@ The API test suite is integrated into **GitHub Actions** via `.github/workflows/
 - **Workflow Run:** [`47838127453`](https://github.com/trancuonG05/eshop-hw06-api/actions/runs/47838127453)
 - **Result:** All **13 requests / 14 assertions** passed (exit code `0`), covering Setup, `PUT /api/users/me`, `POST /api/apply-coupon`, and `PUT /api/admin/orders/:id/status`.
 - **Screenshot:**
-  - `../evidence/screenshots/cicd_pass.png` *(add screenshot after Run 1 completes)*
+  - `../evidence/screenshots/cicd_pass.png`
+  - ![CI Pass](../evidence/screenshots/cicd_pass.png)
 
 ### Run 2 — One Test Case Failing (Red Build)
-- **Commit:** `<TODO: commit SHA & GitHub commit URL>`
-- **Workflow Run:** `<TODO: GitHub Actions run URL>`
-- **Failure Triggered:** Enabled `TC-API3-37` (reject backward transition `delivered -> pending` expecting HTTP `400`, which fails because the SUT returns `200` — Bug `#147`).
-- **Result:** Pipeline failed (exit code `1`) with **1 failed assertion**, proving the CI gate detects API regressions and blocks broken changes.
+- **Commit:** [`f882a89`](https://github.com/trancuonG05/eshop-hw06-api/commit/f882a897ace66eb8f05c28dbd17564ae0b98f8d4)
+- **Workflow Run:** [`47838568684`](https://github.com/trancuonG05/eshop-hw06-api/actions/runs/47838568684)
+- **Failure Triggered:** Enabled `TC-API3-37` (reject invalid transition `canceled -> delivered` expecting HTTP `400`, which fails because the SUT returns `200` — Bug `#147`).
+- **Result:** Pipeline failed (exit code `1`) with **1 failed assertion** (16 requests / 17 assertions total, 16 passed, 1 failed), proving the CI gate detects API regressions and blocks broken changes.
 - **Screenshot:**
-  - `../evidence/screenshots/cicd_fail.png` *(add screenshot after Run 2 completes)*
+  - `../evidence/screenshots/cicd_fail.png`
+  - ![CI Fail](../evidence/screenshots/cicd_fail.png)
 
