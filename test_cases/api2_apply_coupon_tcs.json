@@ -1,0 +1,754 @@
+[
+  {
+    "id": "TC-API2-01",
+    "source": "AI",
+    "category": "Domain",
+    "title": "Valid percent coupon SAVE10 above min_order_amount",
+    "precondition": "Seeded SAVE10 (10%, min 300k)",
+    "method": "POST",
+    "endpoint": "/api/apply-coupon",
+    "auth_role": "user",
+    "payload": {
+      "code": "SAVE10",
+      "total_amount": 500000,
+      "user_id": 2
+    },
+    "expected_status": 200,
+    "expected_rule": "discount_amount=50000, final_amount=450000",
+    "audit_status": "VALID",
+    "audit_reason": "Tests standard percent calculation formula."
+  },
+  {
+    "id": "TC-API2-02",
+    "source": "AI",
+    "category": "Domain",
+    "title": "Valid fixed coupon BIGBUY above min_order_amount",
+    "precondition": "Seeded BIGBUY (50k fixed, min 500k)",
+    "method": "POST",
+    "endpoint": "/api/apply-coupon",
+    "auth_role": "user",
+    "payload": {
+      "code": "BIGBUY",
+      "total_amount": 600000,
+      "user_id": 2
+    },
+    "expected_status": 200,
+    "expected_rule": "discount_amount=50000, final_amount=550000",
+    "audit_status": "VALID",
+    "audit_reason": "Tests fixed discount calculation."
+  },
+  {
+    "id": "TC-API2-03",
+    "source": "AI",
+    "category": "Domain",
+    "title": "Boundary: total_amount EQUALS min_order_amount (C3 >=)",
+    "precondition": "Seeded SAVE10 (min 300000)",
+    "method": "POST",
+    "endpoint": "/api/apply-coupon",
+    "auth_role": "user",
+    "payload": {
+      "code": "SAVE10",
+      "total_amount": 300000,
+      "user_id": 2
+    },
+    "expected_status": 200,
+    "expected_rule": "Spec C3 requires total_amount >= min_order_amount -> 200 OK",
+    "audit_status": "INVALID",
+    "audit_reason": "AI originally expected 400 matching buggy code '>'; corrected to 200 per spec C3 '>='."
+  },
+  {
+    "id": "TC-API2-04",
+    "source": "AI",
+    "category": "Domain",
+    "title": "Below min_order_amount by 1 VND (299999)",
+    "precondition": "Seeded SAVE10 (min 300000)",
+    "method": "POST",
+    "endpoint": "/api/apply-coupon",
+    "auth_role": "user",
+    "payload": {
+      "code": "SAVE10",
+      "total_amount": 299999,
+      "user_id": 2
+    },
+    "expected_status": 400,
+    "expected_rule": "Returns 400 minimum order not met",
+    "audit_status": "VALID",
+    "audit_reason": "Exact lower boundary just below threshold."
+  },
+  {
+    "id": "TC-API2-05",
+    "source": "AI",
+    "category": "Domain",
+    "title": "Above min_order_amount by 1 VND (300001)",
+    "precondition": "Seeded SAVE10 (min 300000)",
+    "method": "POST",
+    "endpoint": "/api/apply-coupon",
+    "auth_role": "user",
+    "payload": {
+      "code": "SAVE10",
+      "total_amount": 300001,
+      "user_id": 2
+    },
+    "expected_status": 200,
+    "expected_rule": "Returns 200 OK",
+    "audit_status": "VALID",
+    "audit_reason": "Exact boundary just above threshold."
+  },
+  {
+    "id": "TC-API2-06",
+    "source": "AI",
+    "category": "Domain",
+    "title": "Non-existent coupon code (C1)",
+    "precondition": "No such code",
+    "method": "POST",
+    "endpoint": "/api/apply-coupon",
+    "auth_role": "user",
+    "payload": {
+      "code": "INVALID999",
+      "total_amount": 500000,
+      "user_id": 2
+    },
+    "expected_status": 404,
+    "expected_rule": "Returns 404 coupon not found",
+    "audit_status": "VALID",
+    "audit_reason": "C1 existence validation."
+  },
+  {
+    "id": "TC-API2-07",
+    "source": "AI",
+    "category": "Domain",
+    "title": "Empty coupon code",
+    "precondition": "None",
+    "method": "POST",
+    "endpoint": "/api/apply-coupon",
+    "auth_role": "user",
+    "payload": {
+      "code": "",
+      "total_amount": 500000,
+      "user_id": 2
+    },
+    "expected_status": 400,
+    "expected_rule": "Returns 400 empty code error",
+    "audit_status": "VALID",
+    "audit_reason": "Missing required field."
+  },
+  {
+    "id": "TC-API2-08",
+    "source": "AI",
+    "category": "Domain",
+    "title": "Null coupon code",
+    "precondition": "None",
+    "method": "POST",
+    "endpoint": "/api/apply-coupon",
+    "auth_role": "user",
+    "payload": {
+      "code": null,
+      "total_amount": 500000,
+      "user_id": 2
+    },
+    "expected_status": 400,
+    "expected_rule": "Returns 400 error",
+    "audit_status": "VALID",
+    "audit_reason": "Null handling."
+  },
+  {
+    "id": "TC-API2-09",
+    "source": "AI",
+    "category": "Domain",
+    "title": "Expired coupon EXPIRED (C2)",
+    "precondition": "Seeded EXPIRED (2020-01-01)",
+    "method": "POST",
+    "endpoint": "/api/apply-coupon",
+    "auth_role": "user",
+    "payload": {
+      "code": "EXPIRED",
+      "total_amount": 500000,
+      "user_id": 2
+    },
+    "expected_status": 400,
+    "expected_rule": "Returns 400 coupon expired",
+    "audit_status": "VALID",
+    "audit_reason": "C2 expiration date check."
+  },
+  {
+    "id": "TC-API2-10",
+    "source": "AI",
+    "category": "Domain",
+    "title": "Case sensitivity on coupon code ('save10')",
+    "precondition": "Seeded SAVE10",
+    "method": "POST",
+    "endpoint": "/api/apply-coupon",
+    "auth_role": "user",
+    "payload": {
+      "code": "save10",
+      "total_amount": 500000,
+      "user_id": 2
+    },
+    "expected_status": 404,
+    "expected_rule": "SQLite exact match rejects lowercase or normalizes case",
+    "audit_status": "VALID",
+    "audit_reason": "Case sensitivity behavior check."
+  },
+  {
+    "id": "TC-API2-11",
+    "source": "AI",
+    "category": "Domain",
+    "title": "Negative total_amount (-100000)",
+    "precondition": "Seeded SAVE10",
+    "method": "POST",
+    "endpoint": "/api/apply-coupon",
+    "auth_role": "user",
+    "payload": {
+      "code": "SAVE10",
+      "total_amount": -100000,
+      "user_id": 2
+    },
+    "expected_status": 400,
+    "expected_rule": "Rejects negative total_amount",
+    "audit_status": "VALID",
+    "audit_reason": "Invalid negative domain."
+  },
+  {
+    "id": "TC-API2-12",
+    "source": "AI",
+    "category": "Domain",
+    "title": "Zero total_amount (0)",
+    "precondition": "Seeded SAVE10",
+    "method": "POST",
+    "endpoint": "/api/apply-coupon",
+    "auth_role": "user",
+    "payload": {
+      "code": "SAVE10",
+      "total_amount": 0,
+      "user_id": 2
+    },
+    "expected_status": 400,
+    "expected_rule": "Rejects zero order amount",
+    "audit_status": "VALID",
+    "audit_reason": "Boundary zero."
+  },
+  {
+    "id": "TC-API2-13",
+    "source": "AI",
+    "category": "Domain",
+    "title": "String type for total_amount ('500000abc')",
+    "precondition": "Seeded SAVE10",
+    "method": "POST",
+    "endpoint": "/api/apply-coupon",
+    "auth_role": "user",
+    "payload": {
+      "code": "SAVE10",
+      "total_amount": "500000abc",
+      "user_id": 2
+    },
+    "expected_status": 400,
+    "expected_rule": "Rejects non-numeric total_amount",
+    "audit_status": "VALID",
+    "audit_reason": "Type validation."
+  },
+  {
+    "id": "TC-API2-14",
+    "source": "AI",
+    "category": "Domain",
+    "title": "Fixed coupon VIP100 (100k off, max 2 uses)",
+    "precondition": "Seeded VIP100",
+    "method": "POST",
+    "endpoint": "/api/apply-coupon",
+    "auth_role": "user",
+    "payload": {
+      "code": "VIP100",
+      "total_amount": 400000,
+      "user_id": 2
+    },
+    "expected_status": 200,
+    "expected_rule": "discount_amount=100000, final_amount=300000",
+    "audit_status": "VALID",
+    "audit_reason": "Multi-use fixed coupon check."
+  },
+  {
+    "id": "TC-API2-15",
+    "source": "AI",
+    "category": "Domain",
+    "title": "Fixed discount greater than total_amount",
+    "precondition": "Hypothetical high fixed coupon or low min",
+    "method": "POST",
+    "endpoint": "/api/apply-coupon",
+    "auth_role": "user",
+    "payload": {
+      "code": "VIP100",
+      "total_amount": 300000,
+      "user_id": 2
+    },
+    "expected_status": 200,
+    "expected_rule": "final_amount must be >= 0 (never negative)",
+    "audit_status": "INCOMPLETE",
+    "audit_reason": "AI missed checking final_amount >= 0 invariant."
+  },
+  {
+    "id": "TC-API2-16",
+    "source": "AI",
+    "category": "Domain",
+    "title": "Whitespace around coupon code (' SAVE10 ')",
+    "precondition": "Seeded SAVE10",
+    "method": "POST",
+    "endpoint": "/api/apply-coupon",
+    "auth_role": "user",
+    "payload": {
+      "code": " SAVE10 ",
+      "total_amount": 500000,
+      "user_id": 2
+    },
+    "expected_status": 404,
+    "expected_rule": "Fails exact match without trim",
+    "audit_status": "VALID",
+    "audit_reason": "Whitespace sensitivity."
+  },
+  {
+    "id": "TC-API2-17",
+    "source": "AI",
+    "category": "Domain",
+    "title": "Missing total_amount field",
+    "precondition": "Seeded SAVE10",
+    "method": "POST",
+    "endpoint": "/api/apply-coupon",
+    "auth_role": "user",
+    "payload": {
+      "code": "SAVE10",
+      "user_id": 2
+    },
+    "expected_status": 400,
+    "expected_rule": "Returns 400",
+    "audit_status": "VALID",
+    "audit_reason": "Missing required parameter."
+  },
+  {
+    "id": "TC-API2-18",
+    "source": "AI",
+    "category": "Domain",
+    "title": "Very large total_amount (1,000,000,000)",
+    "precondition": "Seeded SAVE10",
+    "method": "POST",
+    "endpoint": "/api/apply-coupon",
+    "auth_role": "user",
+    "payload": {
+      "code": "SAVE10",
+      "total_amount": 1000000000,
+      "user_id": 2
+    },
+    "expected_status": 200,
+    "expected_rule": "Handles large integer calculation without overflow",
+    "audit_status": "VALID",
+    "audit_reason": "Upper numeric boundary."
+  },
+  {
+    "id": "TC-API2-19",
+    "source": "AI",
+    "category": "Domain",
+    "title": "Decimal total_amount (500000.50)",
+    "precondition": "Seeded SAVE10",
+    "method": "POST",
+    "endpoint": "/api/apply-coupon",
+    "auth_role": "user",
+    "payload": {
+      "code": "SAVE10",
+      "total_amount": 500000.5,
+      "user_id": 2
+    },
+    "expected_status": 200,
+    "expected_rule": "Applies Math.floor cleanly",
+    "audit_status": "VALID",
+    "audit_reason": "Floating point handling."
+  },
+  {
+    "id": "TC-API2-20",
+    "source": "AI",
+    "category": "Domain",
+    "title": "Empty JSON body {}",
+    "precondition": "None",
+    "method": "POST",
+    "endpoint": "/api/apply-coupon",
+    "auth_role": "user",
+    "payload": {},
+    "expected_status": 400,
+    "expected_rule": "Returns 400 missing coupon code",
+    "audit_status": "VALID",
+    "audit_reason": "Empty request payload."
+  },
+  {
+    "id": "TC-API2-21",
+    "source": "AI",
+    "category": "StateTransition",
+    "title": "Usage limit C5: user already used SAVE10 once (max=1)",
+    "precondition": "1 record in coupon_usage for user 2",
+    "method": "POST",
+    "endpoint": "/api/apply-coupon",
+    "auth_role": "user",
+    "payload": {
+      "code": "SAVE10",
+      "total_amount": 500000,
+      "user_id": 2
+    },
+    "expected_status": 400,
+    "expected_rule": "Rejects with usage limit reached error",
+    "audit_status": "VALID",
+    "audit_reason": "C5 max_uses_per_user enforcement."
+  },
+  {
+    "id": "TC-API2-22",
+    "source": "AI",
+    "category": "StateTransition",
+    "title": "Usage limit C5: user used VIP100 once (max=2) -> allowed",
+    "precondition": "1 record in coupon_usage for VIP100",
+    "method": "POST",
+    "endpoint": "/api/apply-coupon",
+    "auth_role": "user",
+    "payload": {
+      "code": "VIP100",
+      "total_amount": 500000,
+      "user_id": 2
+    },
+    "expected_status": 200,
+    "expected_rule": "Allows 2nd use because usage_count (1) < max_uses_per_user (2)",
+    "audit_status": "VALID",
+    "audit_reason": "Boundary below max_uses_per_user."
+  },
+  {
+    "id": "TC-API2-23",
+    "source": "AI",
+    "category": "Security",
+    "title": "Unauthenticated call without JWT (C4 / SEC-02)",
+    "precondition": "No Authorization header",
+    "method": "POST",
+    "endpoint": "/api/apply-coupon",
+    "auth_role": "none",
+    "payload": {
+      "code": "SAVE10",
+      "total_amount": 500000,
+      "user_id": 2
+    },
+    "expected_status": 401,
+    "expected_rule": "Spec C4 & SEC-02 require valid JWT -> must return 401",
+    "audit_status": "VALID",
+    "audit_reason": "Critical C4/SEC-02 authentication check."
+  },
+  {
+    "id": "TC-API2-24",
+    "source": "AI",
+    "category": "Security",
+    "title": "SQL Injection in coupon code",
+    "precondition": "Authenticated user",
+    "method": "POST",
+    "endpoint": "/api/apply-coupon",
+    "auth_role": "user",
+    "payload": {
+      "code": "' OR '1'='1",
+      "total_amount": 500000,
+      "user_id": 2
+    },
+    "expected_status": 404,
+    "expected_rule": "Parameterized query prevents SQLi bypass -> 404",
+    "audit_status": "VALID",
+    "audit_reason": "SEC-05 SQL injection check."
+  },
+  {
+    "id": "TC-API2-25",
+    "source": "AI",
+    "category": "Security",
+    "title": "SQL Injection in user_id field",
+    "precondition": "Authenticated user",
+    "method": "POST",
+    "endpoint": "/api/apply-coupon",
+    "auth_role": "user",
+    "payload": {
+      "code": "SAVE10",
+      "total_amount": 500000,
+      "user_id": "2 OR 1=1"
+    },
+    "expected_status": 200,
+    "expected_rule": "Parameterized query does not dump/bypass usage count",
+    "audit_status": "VALID",
+    "audit_reason": "SEC-05 SQLi on numeric ID."
+  },
+  {
+    "id": "TC-API2-26",
+    "source": "AI",
+    "category": "Security",
+    "title": "Invalid JWT token",
+    "precondition": "Bad Bearer token",
+    "method": "POST",
+    "endpoint": "/api/apply-coupon",
+    "auth_role": "invalid_jwt",
+    "payload": {
+      "code": "SAVE10",
+      "total_amount": 500000,
+      "user_id": 2
+    },
+    "expected_status": 403,
+    "expected_rule": "Must reject invalid JWT with 403",
+    "audit_status": "VALID",
+    "audit_reason": "JWT validation check."
+  },
+  {
+    "id": "TC-API2-27",
+    "source": "AI",
+    "category": "Security",
+    "title": "XSS payload in coupon code",
+    "precondition": "Authenticated user",
+    "method": "POST",
+    "endpoint": "/api/apply-coupon",
+    "auth_role": "user",
+    "payload": {
+      "code": "<script>alert(1)</script>",
+      "total_amount": 500000,
+      "user_id": 2
+    },
+    "expected_status": 404,
+    "expected_rule": "Not found, safely handled",
+    "audit_status": "VALID",
+    "audit_reason": "Input sanitization."
+  },
+  {
+    "id": "TC-API2-28",
+    "source": "AI",
+    "category": "Schema",
+    "title": "Verify success JSON schema (success, coupon_id, discount_amount, final_amount, message)",
+    "precondition": "Valid BIGBUY",
+    "method": "POST",
+    "endpoint": "/api/apply-coupon",
+    "auth_role": "user",
+    "payload": {
+      "code": "BIGBUY",
+      "total_amount": 600000,
+      "user_id": 2
+    },
+    "expected_status": 200,
+    "expected_rule": "All 5 keys present with correct types",
+    "audit_status": "VALID",
+    "audit_reason": "Schema validation per spec."
+  },
+  {
+    "id": "TC-API2-29",
+    "source": "AI",
+    "category": "Schema",
+    "title": "Verify error JSON schema on 404",
+    "precondition": "Invalid code",
+    "method": "POST",
+    "endpoint": "/api/apply-coupon",
+    "auth_role": "user",
+    "payload": {
+      "code": "NOPE",
+      "total_amount": 600000,
+      "user_id": 2
+    },
+    "expected_status": 404,
+    "expected_rule": "Contains 'error' string field",
+    "audit_status": "VALID",
+    "audit_reason": "Error schema validation."
+  },
+  {
+    "id": "TC-API2-30",
+    "source": "AI",
+    "category": "Schema",
+    "title": "Verify error JSON schema on 400",
+    "precondition": "Below min order",
+    "method": "POST",
+    "endpoint": "/api/apply-coupon",
+    "auth_role": "user",
+    "payload": {
+      "code": "BIGBUY",
+      "total_amount": 100000,
+      "user_id": 2
+    },
+    "expected_status": 400,
+    "expected_rule": "Contains 'error' string field",
+    "audit_status": "VALID",
+    "audit_reason": "Error schema validation."
+  },
+  {
+    "id": "TC-API2-31",
+    "source": "AI",
+    "category": "Domain",
+    "title": "Verify BIGBUY at exact min_order_amount = 500000",
+    "precondition": "Seeded BIGBUY (min 500000)",
+    "method": "POST",
+    "endpoint": "/api/apply-coupon",
+    "auth_role": "user",
+    "payload": {
+      "code": "BIGBUY",
+      "total_amount": 500000,
+      "user_id": 2
+    },
+    "expected_status": 200,
+    "expected_rule": "Spec C3 requires >= 500000 -> 200 OK",
+    "audit_status": "INVALID",
+    "audit_reason": "AI copied '>' bug into expectation; corrected to 200 per spec C3."
+  },
+  {
+    "id": "TC-API2-32",
+    "source": "AI",
+    "category": "Domain",
+    "title": "Verify VIP100 at exact min_order_amount = 300000",
+    "precondition": "Seeded VIP100 (min 300000)",
+    "method": "POST",
+    "endpoint": "/api/apply-coupon",
+    "auth_role": "user",
+    "payload": {
+      "code": "VIP100",
+      "total_amount": 300000,
+      "user_id": 2
+    },
+    "expected_status": 200,
+    "expected_rule": "Spec C3 requires >= 300000 -> 200 OK",
+    "audit_status": "INVALID",
+    "audit_reason": "Corrected to 200 per spec C3."
+  },
+  {
+    "id": "TC-API2-33",
+    "source": "AI",
+    "category": "Domain",
+    "title": "Malformed JSON body",
+    "precondition": "Authenticated user",
+    "method": "POST",
+    "endpoint": "/api/apply-coupon",
+    "auth_role": "user",
+    "payload": "{invalid",
+    "expected_status": 400,
+    "expected_rule": "Returns 400 Bad Request",
+    "audit_status": "VALID",
+    "audit_reason": "Parser error check."
+  },
+  {
+    "id": "TC-API2-34",
+    "source": "AI",
+    "category": "Domain",
+    "title": "Boolean passed as coupon code",
+    "precondition": "Authenticated user",
+    "method": "POST",
+    "endpoint": "/api/apply-coupon",
+    "auth_role": "user",
+    "payload": {
+      "code": true,
+      "total_amount": 500000,
+      "user_id": 2
+    },
+    "expected_status": 404,
+    "expected_rule": "Rejects boolean code",
+    "audit_status": "VALID",
+    "audit_reason": "Type check."
+  },
+  {
+    "id": "TC-API2-35",
+    "source": "AI",
+    "category": "Domain",
+    "title": "Array passed as total_amount",
+    "precondition": "Authenticated user",
+    "method": "POST",
+    "endpoint": "/api/apply-coupon",
+    "auth_role": "user",
+    "payload": {
+      "code": "SAVE10",
+      "total_amount": [
+        500000
+      ],
+      "user_id": 2
+    },
+    "expected_status": 400,
+    "expected_rule": "Rejects array type",
+    "audit_status": "VALID",
+    "audit_reason": "Type check."
+  },
+  {
+    "id": "TC-API2-36",
+    "source": "Human-Extended",
+    "category": "Security",
+    "title": "IDOR: User 2 passes user_id=999 in body to bypass usage limit",
+    "precondition": "User 2 exhausted SAVE10",
+    "method": "POST",
+    "endpoint": "/api/apply-coupon",
+    "auth_role": "user",
+    "payload": {
+      "code": "SAVE10",
+      "total_amount": 500000,
+      "user_id": 999
+    },
+    "expected_status": 403,
+    "expected_rule": "Must derive user_id from JWT req.user.id, not body.user_id",
+    "audit_status": "EXTENDED",
+    "audit_reason": "AI missed IDOR vulnerability where trusting body.user_id bypasses C5 limit."
+  },
+  {
+    "id": "TC-API2-37",
+    "source": "Human-Extended",
+    "category": "Security",
+    "title": "Omit user_id in body completely to bypass C5 usage check",
+    "precondition": "User 2 exhausted SAVE10",
+    "method": "POST",
+    "endpoint": "/api/apply-coupon",
+    "auth_role": "user",
+    "payload": {
+      "code": "SAVE10",
+      "total_amount": 500000
+    },
+    "expected_status": 401,
+    "expected_rule": "Must require authenticated user from JWT rather than skipping usage check",
+    "audit_status": "EXTENDED",
+    "audit_reason": "AI always included user_id in payload and missed the 'else' branch skipping C5."
+  },
+  {
+    "id": "TC-API2-38",
+    "source": "Human-Extended",
+    "category": "Domain",
+    "title": "Verify percent formula invariant: 0 < discount_amount <= total_amount",
+    "precondition": "SAVE10 (10%) on 500000",
+    "method": "POST",
+    "endpoint": "/api/apply-coupon",
+    "auth_role": "user",
+    "payload": {
+      "code": "SAVE10",
+      "total_amount": 500000,
+      "user_id": 2
+    },
+    "expected_status": 200,
+    "expected_rule": "discount_amount must equal 50000 (10%) and final_amount = 450000 (< total_amount)",
+    "audit_status": "EXTENDED",
+    "audit_reason": "AI only checked HTTP 200 without asserting discount_amount > 0 & final_amount < total_amount."
+  },
+  {
+    "id": "TC-API2-39",
+    "source": "Human-Extended",
+    "category": "StateTransition",
+    "title": "Coupon deactivated (is_active = 0) must be rejected",
+    "precondition": "Admin disables coupon",
+    "method": "POST",
+    "endpoint": "/api/apply-coupon",
+    "auth_role": "user",
+    "payload": {
+      "code": "INACTIVE10",
+      "total_amount": 500000,
+      "user_id": 2
+    },
+    "expected_status": 404,
+    "expected_rule": "Rejected per C1 (is_active = 1 required)",
+    "audit_status": "EXTENDED",
+    "audit_reason": "AI only tested non-existent code, missed inactive coupon state."
+  },
+  {
+    "id": "TC-API2-40",
+    "source": "Human-Extended",
+    "category": "Domain",
+    "title": "Negative discount_value or division edge case check",
+    "precondition": "SAVE10 on 500001 (odd number)",
+    "method": "POST",
+    "endpoint": "/api/apply-coupon",
+    "auth_role": "user",
+    "payload": {
+      "code": "SAVE10",
+      "total_amount": 500001,
+      "user_id": 2
+    },
+    "expected_status": 200,
+    "expected_rule": "discount_amount=50000, final_amount=450001",
+    "audit_status": "EXTENDED",
+    "audit_reason": "Odd-number rounding check for percent calculation."
+  }
+]
