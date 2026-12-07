@@ -1,0 +1,679 @@
+[
+  {
+    "id": "TC-API3-01",
+    "source": "AI",
+    "category": "StateTransition",
+    "title": "Valid: pending -> confirmed",
+    "precondition": "Order in pending state",
+    "method": "PUT",
+    "endpoint": "/api/admin/orders/{{order_id}}/status",
+    "auth_role": "admin",
+    "payload": {
+      "status": "confirmed"
+    },
+    "expected_status": 200,
+    "expected_rule": "Updates status to confirmed",
+    "audit_status": "VALID",
+    "audit_reason": "Valid forward transition per FR-10."
+  },
+  {
+    "id": "TC-API3-02",
+    "source": "AI",
+    "category": "StateTransition",
+    "title": "Valid: confirmed -> shipping",
+    "precondition": "Order in confirmed state",
+    "method": "PUT",
+    "endpoint": "/api/admin/orders/{{order_id}}/status",
+    "auth_role": "admin",
+    "payload": {
+      "status": "shipping"
+    },
+    "expected_status": 200,
+    "expected_rule": "Updates status to shipping",
+    "audit_status": "VALID",
+    "audit_reason": "Valid forward transition per FR-10."
+  },
+  {
+    "id": "TC-API3-03",
+    "source": "AI",
+    "category": "StateTransition",
+    "title": "Valid: shipping -> delivered",
+    "precondition": "Order in shipping state",
+    "method": "PUT",
+    "endpoint": "/api/admin/orders/{{order_id}}/status",
+    "auth_role": "admin",
+    "payload": {
+      "status": "delivered"
+    },
+    "expected_status": 200,
+    "expected_rule": "Updates status to delivered",
+    "audit_status": "VALID",
+    "audit_reason": "Valid forward transition per FR-10."
+  },
+  {
+    "id": "TC-API3-04",
+    "source": "AI",
+    "category": "StateTransition",
+    "title": "Valid: pending -> canceled",
+    "precondition": "Order in pending state",
+    "method": "PUT",
+    "endpoint": "/api/admin/orders/{{order_id}}/status",
+    "auth_role": "admin",
+    "payload": {
+      "status": "canceled"
+    },
+    "expected_status": 200,
+    "expected_rule": "Updates status to canceled",
+    "audit_status": "VALID",
+    "audit_reason": "Valid cancellation from pending per FR-10."
+  },
+  {
+    "id": "TC-API3-05",
+    "source": "AI",
+    "category": "StateTransition",
+    "title": "Valid: confirmed -> canceled",
+    "precondition": "Order in confirmed state",
+    "method": "PUT",
+    "endpoint": "/api/admin/orders/{{order_id}}/status",
+    "auth_role": "admin",
+    "payload": {
+      "status": "canceled"
+    },
+    "expected_status": 200,
+    "expected_rule": "Updates status to canceled",
+    "audit_status": "VALID",
+    "audit_reason": "Valid cancellation from confirmed per FR-10."
+  },
+  {
+    "id": "TC-API3-06",
+    "source": "AI",
+    "category": "StateTransition",
+    "title": "Invalid: pending -> shipping (skip confirmed)",
+    "precondition": "Order in pending",
+    "method": "PUT",
+    "endpoint": "/api/admin/orders/{{order_id}}/status",
+    "auth_role": "admin",
+    "payload": {
+      "status": "shipping"
+    },
+    "expected_status": 400,
+    "expected_rule": "Returns 400 Invalid state transition",
+    "audit_status": "VALID",
+    "audit_reason": "Prevents skipping confirmed."
+  },
+  {
+    "id": "TC-API3-07",
+    "source": "AI",
+    "category": "StateTransition",
+    "title": "Invalid: pending -> delivered (skip all)",
+    "precondition": "Order in pending",
+    "method": "PUT",
+    "endpoint": "/api/admin/orders/{{order_id}}/status",
+    "auth_role": "admin",
+    "payload": {
+      "status": "delivered"
+    },
+    "expected_status": 400,
+    "expected_rule": "Returns 400 Invalid state transition",
+    "audit_status": "VALID",
+    "audit_reason": "Prevents jumping straight to delivered."
+  },
+  {
+    "id": "TC-API3-08",
+    "source": "AI",
+    "category": "StateTransition",
+    "title": "Invalid: confirmed -> pending (backward)",
+    "precondition": "Order in confirmed",
+    "method": "PUT",
+    "endpoint": "/api/admin/orders/{{order_id}}/status",
+    "auth_role": "admin",
+    "payload": {
+      "status": "pending"
+    },
+    "expected_status": 400,
+    "expected_rule": "Returns 400 Invalid state transition",
+    "audit_status": "VALID",
+    "audit_reason": "Prevents backward transition."
+  },
+  {
+    "id": "TC-API3-09",
+    "source": "AI",
+    "category": "StateTransition",
+    "title": "Invalid: confirmed -> delivered (skip shipping)",
+    "precondition": "Order in confirmed",
+    "method": "PUT",
+    "endpoint": "/api/admin/orders/{{order_id}}/status",
+    "auth_role": "admin",
+    "payload": {
+      "status": "delivered"
+    },
+    "expected_status": 400,
+    "expected_rule": "Returns 400 Invalid state transition",
+    "audit_status": "VALID",
+    "audit_reason": "Prevents skipping shipping."
+  },
+  {
+    "id": "TC-API3-10",
+    "source": "AI",
+    "category": "StateTransition",
+    "title": "Invalid: shipping -> pending (backward)",
+    "precondition": "Order in shipping",
+    "method": "PUT",
+    "endpoint": "/api/admin/orders/{{order_id}}/status",
+    "auth_role": "admin",
+    "payload": {
+      "status": "pending"
+    },
+    "expected_status": 400,
+    "expected_rule": "Returns 400 Invalid state transition",
+    "audit_status": "VALID",
+    "audit_reason": "Prevents backward transition."
+  },
+  {
+    "id": "TC-API3-11",
+    "source": "AI",
+    "category": "StateTransition",
+    "title": "Invalid: shipping -> confirmed (backward)",
+    "precondition": "Order in shipping",
+    "method": "PUT",
+    "endpoint": "/api/admin/orders/{{order_id}}/status",
+    "auth_role": "admin",
+    "payload": {
+      "status": "confirmed"
+    },
+    "expected_status": 400,
+    "expected_rule": "Returns 400 Invalid state transition",
+    "audit_status": "VALID",
+    "audit_reason": "Prevents backward transition."
+  },
+  {
+    "id": "TC-API3-12",
+    "source": "AI",
+    "category": "StateTransition",
+    "title": "Invalid: shipping -> canceled",
+    "precondition": "Order in shipping",
+    "method": "PUT",
+    "endpoint": "/api/admin/orders/{{order_id}}/status",
+    "auth_role": "admin",
+    "payload": {
+      "status": "canceled"
+    },
+    "expected_status": 400,
+    "expected_rule": "Returns 400 (cannot cancel once shipping)",
+    "audit_status": "VALID",
+    "audit_reason": "Enforces shipping cancel lock per FR-10."
+  },
+  {
+    "id": "TC-API3-13",
+    "source": "AI",
+    "category": "StateTransition",
+    "title": "Invalid: delivered -> pending (final state)",
+    "precondition": "Order in delivered",
+    "method": "PUT",
+    "endpoint": "/api/admin/orders/{{order_id}}/status",
+    "auth_role": "admin",
+    "payload": {
+      "status": "pending"
+    },
+    "expected_status": 400,
+    "expected_rule": "Returns 400 final state immutable",
+    "audit_status": "VALID",
+    "audit_reason": "Delivered is terminal state."
+  },
+  {
+    "id": "TC-API3-14",
+    "source": "AI",
+    "category": "StateTransition",
+    "title": "Invalid: delivered -> canceled (final state)",
+    "precondition": "Order in delivered",
+    "method": "PUT",
+    "endpoint": "/api/admin/orders/{{order_id}}/status",
+    "auth_role": "admin",
+    "payload": {
+      "status": "canceled"
+    },
+    "expected_status": 400,
+    "expected_rule": "Returns 400 final state immutable",
+    "audit_status": "VALID",
+    "audit_reason": "Delivered cannot be canceled."
+  },
+  {
+    "id": "TC-API3-15",
+    "source": "AI",
+    "category": "StateTransition",
+    "title": "Invalid: canceled -> pending (final state)",
+    "precondition": "Order in canceled",
+    "method": "PUT",
+    "endpoint": "/api/admin/orders/{{order_id}}/status",
+    "auth_role": "admin",
+    "payload": {
+      "status": "pending"
+    },
+    "expected_status": 400,
+    "expected_rule": "Returns 400 final state immutable",
+    "audit_status": "VALID",
+    "audit_reason": "Canceled is terminal state."
+  },
+  {
+    "id": "TC-API3-16",
+    "source": "AI",
+    "category": "StateTransition",
+    "title": "Invalid: canceled -> confirmed (final state)",
+    "precondition": "Order in canceled",
+    "method": "PUT",
+    "endpoint": "/api/admin/orders/{{order_id}}/status",
+    "auth_role": "admin",
+    "payload": {
+      "status": "confirmed"
+    },
+    "expected_status": 400,
+    "expected_rule": "Returns 400 final state immutable",
+    "audit_status": "VALID",
+    "audit_reason": "Canceled cannot be reopened."
+  },
+  {
+    "id": "TC-API3-17",
+    "source": "AI",
+    "category": "StateTransition",
+    "title": "Invalid: canceled -> shipping (final state)",
+    "precondition": "Order in canceled",
+    "method": "PUT",
+    "endpoint": "/api/admin/orders/{{order_id}}/status",
+    "auth_role": "admin",
+    "payload": {
+      "status": "shipping"
+    },
+    "expected_status": 400,
+    "expected_rule": "Returns 400 final state immutable",
+    "audit_status": "VALID",
+    "audit_reason": "Canceled cannot be shipped."
+  },
+  {
+    "id": "TC-API3-18",
+    "source": "AI",
+    "category": "StateTransition",
+    "title": "Self-transition: pending -> pending",
+    "precondition": "Order in pending",
+    "method": "PUT",
+    "endpoint": "/api/admin/orders/{{order_id}}/status",
+    "auth_role": "admin",
+    "payload": {
+      "status": "pending"
+    },
+    "expected_status": 400,
+    "expected_rule": "Rejects self-transition",
+    "audit_status": "VALID",
+    "audit_reason": "Idempotency / no-op guard."
+  },
+  {
+    "id": "TC-API3-19",
+    "source": "AI",
+    "category": "StateTransition",
+    "title": "Self-transition: delivered -> delivered",
+    "precondition": "Order in delivered",
+    "method": "PUT",
+    "endpoint": "/api/admin/orders/{{order_id}}/status",
+    "auth_role": "admin",
+    "payload": {
+      "status": "delivered"
+    },
+    "expected_status": 400,
+    "expected_rule": "Rejects transition from final state",
+    "audit_status": "VALID",
+    "audit_reason": "Terminal state guard."
+  },
+  {
+    "id": "TC-API3-20",
+    "source": "AI",
+    "category": "Domain",
+    "title": "Unknown status value ('refunded')",
+    "precondition": "Order in pending",
+    "method": "PUT",
+    "endpoint": "/api/admin/orders/{{order_id}}/status",
+    "auth_role": "admin",
+    "payload": {
+      "status": "refunded"
+    },
+    "expected_status": 400,
+    "expected_rule": "Rejects invalid enum status",
+    "audit_status": "VALID",
+    "audit_reason": "Enum domain validation."
+  },
+  {
+    "id": "TC-API3-21",
+    "source": "AI",
+    "category": "Domain",
+    "title": "Empty status string ''",
+    "precondition": "Order in pending",
+    "method": "PUT",
+    "endpoint": "/api/admin/orders/{{order_id}}/status",
+    "auth_role": "admin",
+    "payload": {
+      "status": ""
+    },
+    "expected_status": 400,
+    "expected_rule": "Rejects empty status",
+    "audit_status": "VALID",
+    "audit_reason": "Required field validation."
+  },
+  {
+    "id": "TC-API3-22",
+    "source": "AI",
+    "category": "Domain",
+    "title": "Null status value",
+    "precondition": "Order in pending",
+    "method": "PUT",
+    "endpoint": "/api/admin/orders/{{order_id}}/status",
+    "auth_role": "admin",
+    "payload": {
+      "status": null
+    },
+    "expected_status": 400,
+    "expected_rule": "Rejects null status",
+    "audit_status": "VALID",
+    "audit_reason": "Null validation."
+  },
+  {
+    "id": "TC-API3-23",
+    "source": "AI",
+    "category": "Domain",
+    "title": "Uppercase status ('CONFIRMED')",
+    "precondition": "Order in pending",
+    "method": "PUT",
+    "endpoint": "/api/admin/orders/{{order_id}}/status",
+    "auth_role": "admin",
+    "payload": {
+      "status": "CONFIRMED"
+    },
+    "expected_status": 400,
+    "expected_rule": "Strict lowercase enum check",
+    "audit_status": "VALID",
+    "audit_reason": "Case sensitivity check."
+  },
+  {
+    "id": "TC-API3-24",
+    "source": "AI",
+    "category": "Domain",
+    "title": "Non-existent order ID (999999)",
+    "precondition": "Admin logged in",
+    "method": "PUT",
+    "endpoint": "/api/admin/orders/999999/status",
+    "auth_role": "admin",
+    "payload": {
+      "status": "confirmed"
+    },
+    "expected_status": 404,
+    "expected_rule": "Returns 404 Order not found",
+    "audit_status": "VALID",
+    "audit_reason": "Missing resource check."
+  },
+  {
+    "id": "TC-API3-25",
+    "source": "AI",
+    "category": "Domain",
+    "title": "Non-numeric order ID ('abc')",
+    "precondition": "Admin logged in",
+    "method": "PUT",
+    "endpoint": "/api/admin/orders/abc/status",
+    "auth_role": "admin",
+    "payload": {
+      "status": "confirmed"
+    },
+    "expected_status": 404,
+    "expected_rule": "Returns 404/400",
+    "audit_status": "VALID",
+    "audit_reason": "Invalid path parameter type."
+  },
+  {
+    "id": "TC-API3-26",
+    "source": "AI",
+    "category": "Domain",
+    "title": "Negative order ID (-1)",
+    "precondition": "Admin logged in",
+    "method": "PUT",
+    "endpoint": "/api/admin/orders/-1/status",
+    "auth_role": "admin",
+    "payload": {
+      "status": "confirmed"
+    },
+    "expected_status": 404,
+    "expected_rule": "Returns 404 Order not found",
+    "audit_status": "VALID",
+    "audit_reason": "Negative ID boundary."
+  },
+  {
+    "id": "TC-API3-27",
+    "source": "AI",
+    "category": "Domain",
+    "title": "Empty JSON body {}",
+    "precondition": "Admin logged in",
+    "method": "PUT",
+    "endpoint": "/api/admin/orders/{{order_id}}/status",
+    "auth_role": "admin",
+    "payload": {},
+    "expected_status": 400,
+    "expected_rule": "Returns 400",
+    "audit_status": "VALID",
+    "audit_reason": "Missing status key."
+  },
+  {
+    "id": "TC-API3-28",
+    "source": "AI",
+    "category": "Domain",
+    "title": "Malformed JSON body",
+    "precondition": "Admin logged in",
+    "method": "PUT",
+    "endpoint": "/api/admin/orders/{{order_id}}/status",
+    "auth_role": "admin",
+    "payload": "{bad",
+    "expected_status": 400,
+    "expected_rule": "Returns 400 Bad Request",
+    "audit_status": "VALID",
+    "audit_reason": "JSON parser check."
+  },
+  {
+    "id": "TC-API3-29",
+    "source": "AI",
+    "category": "Security",
+    "title": "No Authorization header (SEC-02)",
+    "precondition": "No token",
+    "method": "PUT",
+    "endpoint": "/api/admin/orders/{{order_id}}/status",
+    "auth_role": "none",
+    "payload": {
+      "status": "confirmed"
+    },
+    "expected_status": 401,
+    "expected_rule": "Returns 401 Unauthorized",
+    "audit_status": "VALID",
+    "audit_reason": "SEC-02 missing token."
+  },
+  {
+    "id": "TC-API3-30",
+    "source": "AI",
+    "category": "Security",
+    "title": "Invalid JWT token",
+    "precondition": "Bad token",
+    "method": "PUT",
+    "endpoint": "/api/admin/orders/{{order_id}}/status",
+    "auth_role": "invalid_jwt",
+    "payload": {
+      "status": "confirmed"
+    },
+    "expected_status": 403,
+    "expected_rule": "Returns 403 Forbidden",
+    "audit_status": "VALID",
+    "audit_reason": "JWT verification check."
+  },
+  {
+    "id": "TC-API3-31",
+    "source": "AI",
+    "category": "Security",
+    "title": "SQL Injection in order ID path parameter",
+    "precondition": "Admin logged in",
+    "method": "PUT",
+    "endpoint": "/api/admin/orders/1 OR 1=1/status",
+    "auth_role": "admin",
+    "payload": {
+      "status": "confirmed"
+    },
+    "expected_status": 404,
+    "expected_rule": "Parameterized query rejects SQLi -> 404",
+    "audit_status": "VALID",
+    "audit_reason": "SEC-05 SQLi on path param."
+  },
+  {
+    "id": "TC-API3-32",
+    "source": "AI",
+    "category": "Security",
+    "title": "SQL Injection in status body",
+    "precondition": "Admin logged in",
+    "method": "PUT",
+    "endpoint": "/api/admin/orders/{{order_id}}/status",
+    "auth_role": "admin",
+    "payload": {
+      "status": "confirmed'; DROP TABLE orders;--"
+    },
+    "expected_status": 400,
+    "expected_rule": "Rejected as invalid state transition -> 400",
+    "audit_status": "VALID",
+    "audit_reason": "SEC-05 SQLi in body."
+  },
+  {
+    "id": "TC-API3-33",
+    "source": "AI",
+    "category": "Schema",
+    "title": "Verify 200 OK JSON schema ('message')",
+    "precondition": "Valid transition",
+    "method": "PUT",
+    "endpoint": "/api/admin/orders/{{order_id}}/status",
+    "auth_role": "admin",
+    "payload": {
+      "status": "confirmed"
+    },
+    "expected_status": 200,
+    "expected_rule": "Contains 'message' string",
+    "audit_status": "VALID",
+    "audit_reason": "Success response schema."
+  },
+  {
+    "id": "TC-API3-34",
+    "source": "AI",
+    "category": "Schema",
+    "title": "Verify 400 error JSON schema ('error')",
+    "precondition": "Invalid transition",
+    "method": "PUT",
+    "endpoint": "/api/admin/orders/{{order_id}}/status",
+    "auth_role": "admin",
+    "payload": {
+      "status": "delivered"
+    },
+    "expected_status": 400,
+    "expected_rule": "Contains 'error' string",
+    "audit_status": "VALID",
+    "audit_reason": "Error response schema."
+  },
+  {
+    "id": "TC-API3-35",
+    "source": "AI",
+    "category": "StateTransition",
+    "title": "Full happy path chain pending -> confirmed -> shipping -> delivered",
+    "precondition": "Fresh pending order",
+    "method": "PUT",
+    "endpoint": "/api/admin/orders/{{order_id}}/status",
+    "auth_role": "admin",
+    "payload": {
+      "status": "delivered"
+    },
+    "expected_status": 200,
+    "expected_rule": "All 3 sequential steps return 200",
+    "audit_status": "INCOMPLETE",
+    "audit_reason": "AI listed as 1 request instead of 3 chained sequential transitions."
+  },
+  {
+    "id": "TC-API3-36",
+    "source": "Human-Extended",
+    "category": "Security",
+    "title": "Regular user (role='user') attempts admin status update (SEC-03)",
+    "precondition": "Logged in as test@eshop.com (role=user)",
+    "method": "PUT",
+    "endpoint": "/api/admin/orders/{{order_id}}/status",
+    "auth_role": "user",
+    "payload": {
+      "status": "confirmed"
+    },
+    "expected_status": 403,
+    "expected_rule": "SEC-03 requires role='admin' -> must return 403 Forbidden",
+    "audit_status": "EXTENDED",
+    "audit_reason": "AI only tested missing/invalid JWT and completely missed RBAC role='user' check (SEC-03)!"
+  },
+  {
+    "id": "TC-API3-37",
+    "source": "Human-Extended",
+    "category": "StateTransition",
+    "title": "Invalid final-state transition: canceled -> delivered (FR-10)",
+    "precondition": "Order in canceled state",
+    "method": "PUT",
+    "endpoint": "/api/admin/orders/{{order_id}}/status",
+    "auth_role": "admin",
+    "payload": {
+      "status": "delivered"
+    },
+    "expected_status": 400,
+    "expected_rule": "Canceled is a final state per FR-10 -> must return 400",
+    "audit_status": "EXTENDED",
+    "audit_reason": "AI missed testing canceled -> delivered specifically, which is a real bug in server.js:550!"
+  },
+  {
+    "id": "TC-API3-38",
+    "source": "Human-Extended",
+    "category": "StateTransition",
+    "title": "Self-transition: confirmed -> confirmed and shipping -> shipping",
+    "precondition": "Order in confirmed/shipping",
+    "method": "PUT",
+    "endpoint": "/api/admin/orders/{{order_id}}/status",
+    "auth_role": "admin",
+    "payload": {
+      "status": "confirmed"
+    },
+    "expected_status": 400,
+    "expected_rule": "Must reject duplicate/self transition",
+    "audit_status": "EXTENDED",
+    "audit_reason": "AI only tested pending/delivered self-transitions."
+  },
+  {
+    "id": "TC-API3-39",
+    "source": "Human-Extended",
+    "category": "Security",
+    "title": "Regular user attempts to mark their own pending order as delivered",
+    "precondition": "User owns order, role=user",
+    "method": "PUT",
+    "endpoint": "/api/admin/orders/{{order_id}}/status",
+    "auth_role": "user",
+    "payload": {
+      "status": "delivered"
+    },
+    "expected_status": 403,
+    "expected_rule": "User cannot bypass payment/shipping via admin endpoint",
+    "audit_status": "EXTENDED",
+    "audit_reason": "Combined RBAC + state transition security test."
+  },
+  {
+    "id": "TC-API3-40",
+    "source": "Human-Extended",
+    "category": "Domain",
+    "title": "Extra fields in body (e.g. total_amount: 0) alongside valid status",
+    "precondition": "Order in pending, admin logged in",
+    "method": "PUT",
+    "endpoint": "/api/admin/orders/{{order_id}}/status",
+    "auth_role": "admin",
+    "payload": {
+      "status": "confirmed",
+      "total_amount": 0
+    },
+    "expected_status": 200,
+    "expected_rule": "Updates only status, never mutates total_amount",
+    "audit_status": "EXTENDED",
+    "audit_reason": "Mass assignment protection check on order."
+  }
+]
