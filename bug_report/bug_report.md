@@ -10,14 +10,14 @@
 
 | Bug ID | API | Mức độ | Tóm tắt lỗi | TC phát hiện | Trạng thái GitHub Issue |
 | :--- | :--- | :---: | :--- | :--- | :---: |
-| **BUG-API1-01** | `PUT /api/users/me` | **Critical** | Cho phép leo thang đặc quyền `role: "admin"` từ client (`SEC-06`) | `TC-API1-26`, `TC-API1-36` | Chờ đăng |
-| **BUG-API1-02** | `PUT /api/users/me` | **Medium** | Thiếu validate server-side cho SĐT (`0...`, 10–11 số) và `name` rỗng (`FR-04`) | `TC-API1-03, 05, 06, 08` | Chờ đăng |
-| **BUG-API1-03** | `GET /api/users/me` | **High** | Trả về trường `password` plaintext trong JSON response (`SEC-01`) | `TC-API1-39` | Chờ đăng |
-| **BUG-API2-01** | `POST /api/apply-coupon` | **Critical** | Sai công thức phần trăm `total_amount * (1 - discount_value)` khiến `SAVE10` tăng giá lên 10 lần (`5,000,000 ₫`) | `TC-API2-01` | Chờ đăng |
-| **BUG-API2-02** | `POST /api/apply-coupon` | **Medium** | So sánh `total_amount > min_order_amount` thay vì `>=` theo C3 (`300,000` bị từ chối) | `TC-API2-03` | Chờ đăng |
-| **BUG-API2-03** | `POST /api/apply-coupon` | **High** | Thiếu middleware JWT (`C4` / `SEC-02`) và tin tưởng `user_id` từ body (`IDOR`, lách giới hạn `C5`) | `TC-API2-23`, `TC-API2-37` | Chờ đăng |
-| **BUG-API3-01** | `PUT /api/admin/orders/:id/status` | **Critical** | Thiếu kiểm tra `role === 'admin'` (`SEC-03`), user thường đổi được trạng thái đơn | `TC-API3-36` | Chờ đăng |
-| **BUG-API3-02** | `PUT /api/admin/orders/:id/status` | **High** | Cho phép chuyển trạng thái bất hợp lệ từ trạng thái kết thúc `canceled -> delivered` (`FR-10`) | `TC-API3-37` | Chờ đăng |
+| **BUG-API1-01** | `PUT /api/users/me` | **Critical** | Cho phép leo thang đặc quyền `role: "admin"` từ client (`SEC-06`) | `TC-API1-26`, `TC-API1-36` | [#141](https://github.com/SoftwareTesting-Group13/eshop-sut-homework/issues/141) |
+| **BUG-API1-02** | `PUT /api/users/me` | **Medium** | Thiếu validate server-side cho SĐT (`0...`, 10–11 số) và `name` rỗng (`FR-04`) | `TC-API1-03, 05, 06, 08` | [#147](https://github.com/SoftwareTesting-Group13/eshop-sut-homework/issues/147) |
+| **BUG-API1-03** | `GET /api/users/me` | **High** | Trả về trường `password` plaintext trong JSON response (`SEC-01`) | `TC-API1-39` | [#142](https://github.com/SoftwareTesting-Group13/eshop-sut-homework/issues/142) |
+| **BUG-API2-01** | `POST /api/apply-coupon` | **Critical** | Sai công thức phần trăm `total_amount * (1 - discount_value)` khiến `SAVE10` tăng giá lên 10 lần (`5,000,000 ₫`) | `TC-API2-01` | [#143](https://github.com/SoftwareTesting-Group13/eshop-sut-homework/issues/143) |
+| **BUG-API2-02** | `POST /api/apply-coupon` | **Medium** | So sánh `total_amount > min_order_amount` thay vì `>=` theo C3 (`300,000` bị từ chối) | `TC-API2-03` | [#148](https://github.com/SoftwareTesting-Group13/eshop-sut-homework/issues/148) |
+| **BUG-API2-03** | `POST /api/apply-coupon` | **High** | Thiếu middleware JWT (`C4` / `SEC-02`) và tin tưởng `user_id` từ body (`IDOR`, lách giới hạn `C5`) | `TC-API2-23`, `TC-API2-37` | [#144](https://github.com/SoftwareTesting-Group13/eshop-sut-homework/issues/144) |
+| **BUG-API3-01** | `PUT /api/admin/orders/:id/status` | **Critical** | Thiếu kiểm tra `role === 'admin'` (`SEC-03`), user thường đổi được trạng thái đơn | `TC-API3-36` | [#145](https://github.com/SoftwareTesting-Group13/eshop-sut-homework/issues/145) |
+| **BUG-API3-02** | `PUT /api/admin/orders/:id/status` | **High** | Cho phép chuyển trạng thái bất hợp lệ từ trạng thái kết thúc `canceled -> delivered` (`FR-10`) | `TC-API3-37` | [#146](https://github.com/SoftwareTesting-Group13/eshop-sut-homework/issues/146) |
 
 ---
 
