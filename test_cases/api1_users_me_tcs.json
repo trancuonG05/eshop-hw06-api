@@ -1,0 +1,751 @@
+[
+  {
+    "id": "TC-API1-01",
+    "source": "AI",
+    "category": "Domain",
+    "title": "Valid full profile update",
+    "precondition": "Logged in as test@eshop.com",
+    "method": "PUT",
+    "endpoint": "/api/users/me",
+    "auth_role": "user",
+    "payload": {
+      "name": "Nguyen Van An",
+      "shipping_address": "123 Le Loi Q1 TPHCM",
+      "phone": "0912345678"
+    },
+    "expected_status": 200,
+    "expected_rule": "Returns 200 and message 'Profile updated'",
+    "audit_status": "VALID",
+    "audit_reason": "Covers standard valid 10-digit 0-prefix phone, name, and address."
+  },
+  {
+    "id": "TC-API1-02",
+    "source": "AI",
+    "category": "Domain",
+    "title": "Valid 11-digit 0-prefix phone",
+    "precondition": "Logged in as user",
+    "method": "PUT",
+    "endpoint": "/api/users/me",
+    "auth_role": "user",
+    "payload": {
+      "name": "Tran Thi Binh",
+      "shipping_address": "456 Hai Ba Trung",
+      "phone": "01234567890"
+    },
+    "expected_status": 200,
+    "expected_rule": "Accepts 10-11 digit phone starting with 0 per FR-04",
+    "audit_status": "VALID",
+    "audit_reason": "Boundary upper length (11 digits) per FR-04 spec."
+  },
+  {
+    "id": "TC-API1-03",
+    "source": "AI",
+    "category": "Domain",
+    "title": "Phone with 9 digits (below min)",
+    "precondition": "Logged in as user",
+    "method": "PUT",
+    "endpoint": "/api/users/me",
+    "auth_role": "user",
+    "payload": {
+      "name": "Nguyen Van A",
+      "shipping_address": "123 Le Loi",
+      "phone": "091234567"
+    },
+    "expected_status": 400,
+    "expected_rule": "Rejects < 10 digit phone with 400",
+    "audit_status": "VALID",
+    "audit_reason": "Lower boundary violation for phone length."
+  },
+  {
+    "id": "TC-API1-04",
+    "source": "AI",
+    "category": "Domain",
+    "title": "Phone with 12 digits (above max)",
+    "precondition": "Logged in as user",
+    "method": "PUT",
+    "endpoint": "/api/users/me",
+    "auth_role": "user",
+    "payload": {
+      "name": "Nguyen Van A",
+      "shipping_address": "123 Le Loi",
+      "phone": "091234567890"
+    },
+    "expected_status": 400,
+    "expected_rule": "Rejects > 11 digit phone with 400",
+    "audit_status": "VALID",
+    "audit_reason": "Upper boundary violation for phone length."
+  },
+  {
+    "id": "TC-API1-05",
+    "source": "AI",
+    "category": "Domain",
+    "title": "Phone not starting with 0",
+    "precondition": "Logged in as user",
+    "method": "PUT",
+    "endpoint": "/api/users/me",
+    "auth_role": "user",
+    "payload": {
+      "name": "Nguyen Van A",
+      "shipping_address": "123 Le Loi",
+      "phone": "1912345678"
+    },
+    "expected_status": 400,
+    "expected_rule": "Rejects phone not starting with 0 per FR-04",
+    "audit_status": "VALID",
+    "audit_reason": "Format partition check per FR-04."
+  },
+  {
+    "id": "TC-API1-06",
+    "source": "AI",
+    "category": "Domain",
+    "title": "Phone containing alphabetic chars",
+    "precondition": "Logged in as user",
+    "method": "PUT",
+    "endpoint": "/api/users/me",
+    "auth_role": "user",
+    "payload": {
+      "name": "Nguyen Van A",
+      "shipping_address": "123 Le Loi",
+      "phone": "09123abc78"
+    },
+    "expected_status": 400,
+    "expected_rule": "Rejects non-numeric phone",
+    "audit_status": "VALID",
+    "audit_reason": "Invalid character type in phone."
+  },
+  {
+    "id": "TC-API1-07",
+    "source": "AI",
+    "category": "Domain",
+    "title": "Phone with +84 prefix",
+    "precondition": "Logged in as user",
+    "method": "PUT",
+    "endpoint": "/api/users/me",
+    "auth_role": "user",
+    "payload": {
+      "name": "Nguyen Van A",
+      "shipping_address": "123 Le Loi",
+      "phone": "+84912345678"
+    },
+    "expected_status": 400,
+    "expected_rule": "Spec FR-04 requires leading 0 (10-11 digits)",
+    "audit_status": "INCOMPLETE",
+    "audit_reason": "AI marked expected 200; corrected to 400 per strict FR-04 rule 'bat dau bang so 0, 10-11 chu so'."
+  },
+  {
+    "id": "TC-API1-08",
+    "source": "AI",
+    "category": "Domain",
+    "title": "Empty name string",
+    "precondition": "Logged in as user",
+    "method": "PUT",
+    "endpoint": "/api/users/me",
+    "auth_role": "user",
+    "payload": {
+      "name": "",
+      "shipping_address": "123 Le Loi",
+      "phone": "0912345678"
+    },
+    "expected_status": 400,
+    "expected_rule": "Rejects empty name",
+    "audit_status": "VALID",
+    "audit_reason": "Required text field validation."
+  },
+  {
+    "id": "TC-API1-09",
+    "source": "AI",
+    "category": "Domain",
+    "title": "Whitespace-only name",
+    "precondition": "Logged in as user",
+    "method": "PUT",
+    "endpoint": "/api/users/me",
+    "auth_role": "user",
+    "payload": {
+      "name": "   ",
+      "shipping_address": "123 Le Loi",
+      "phone": "0912345678"
+    },
+    "expected_status": 400,
+    "expected_rule": "Rejects whitespace-only name",
+    "audit_status": "VALID",
+    "audit_reason": "Boundary whitespace validation."
+  },
+  {
+    "id": "TC-API1-10",
+    "source": "AI",
+    "category": "Domain",
+    "title": "Vietnamese Unicode characters in name and address",
+    "precondition": "Logged in as user",
+    "method": "PUT",
+    "endpoint": "/api/users/me",
+    "auth_role": "user",
+    "payload": {
+      "name": "Trần Gia Cường",
+      "shipping_address": "227 Nguyễn Văn Cừ, Q.5, TP.HCM",
+      "phone": "0912345678"
+    },
+    "expected_status": 200,
+    "expected_rule": "Accepts UTF-8 Vietnamese diacritics",
+    "audit_status": "VALID",
+    "audit_reason": "Localization / UTF-8 encoding check."
+  },
+  {
+    "id": "TC-API1-11",
+    "source": "AI",
+    "category": "Domain",
+    "title": "Very long name (300 chars)",
+    "precondition": "Logged in as user",
+    "method": "PUT",
+    "endpoint": "/api/users/me",
+    "auth_role": "user",
+    "payload": {
+      "name": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "shipping_address": "123 Le Loi",
+      "phone": "0912345678"
+    },
+    "expected_status": 400,
+    "expected_rule": "Rejects excessively long name (>255 chars)",
+    "audit_status": "INCOMPLETE",
+    "audit_reason": "AI had no length expectation; added 400 boundary expectation."
+  },
+  {
+    "id": "TC-API1-12",
+    "source": "AI",
+    "category": "Domain",
+    "title": "Empty shipping_address",
+    "precondition": "Logged in as user",
+    "method": "PUT",
+    "endpoint": "/api/users/me",
+    "auth_role": "user",
+    "payload": {
+      "name": "Nguyen Van A",
+      "shipping_address": "",
+      "phone": "0912345678"
+    },
+    "expected_status": 400,
+    "expected_rule": "Rejects empty shipping_address",
+    "audit_status": "VALID",
+    "audit_reason": "Empty required address check."
+  },
+  {
+    "id": "TC-API1-13",
+    "source": "AI",
+    "category": "Domain",
+    "title": "Null values for all fields",
+    "precondition": "Logged in as user",
+    "method": "PUT",
+    "endpoint": "/api/users/me",
+    "auth_role": "user",
+    "payload": {
+      "name": null,
+      "shipping_address": null,
+      "phone": null
+    },
+    "expected_status": 400,
+    "expected_rule": "Rejects null payload fields",
+    "audit_status": "VALID",
+    "audit_reason": "Null type handling."
+  },
+  {
+    "id": "TC-API1-14",
+    "source": "AI",
+    "category": "Domain",
+    "title": "Numeric type passed for name",
+    "precondition": "Logged in as user",
+    "method": "PUT",
+    "endpoint": "/api/users/me",
+    "auth_role": "user",
+    "payload": {
+      "name": 12345,
+      "shipping_address": "123 Le Loi",
+      "phone": "0912345678"
+    },
+    "expected_status": 400,
+    "expected_rule": "Rejects non-string name",
+    "audit_status": "VALID",
+    "audit_reason": "Data type validation."
+  },
+  {
+    "id": "TC-API1-15",
+    "source": "AI",
+    "category": "Domain",
+    "title": "Empty JSON body {}",
+    "precondition": "Logged in as user",
+    "method": "PUT",
+    "endpoint": "/api/users/me",
+    "auth_role": "user",
+    "payload": {},
+    "expected_status": 400,
+    "expected_rule": "Rejects empty body with 400",
+    "audit_status": "VALID",
+    "audit_reason": "Missing all fields."
+  },
+  {
+    "id": "TC-API1-16",
+    "source": "AI",
+    "category": "Domain",
+    "title": "Partial update (only name provided)",
+    "precondition": "Logged in as user",
+    "method": "PUT",
+    "endpoint": "/api/users/me",
+    "auth_role": "user",
+    "payload": {
+      "name": "Updated Name Only"
+    },
+    "expected_status": 200,
+    "expected_rule": "Updates name without wiping phone/address or returns 400",
+    "audit_status": "INVALID",
+    "audit_reason": "AI assumed partial PATCH semantics; PUT /api/users/me sets missing fields to NULL in SQLite."
+  },
+  {
+    "id": "TC-API1-17",
+    "source": "AI",
+    "category": "Domain",
+    "title": "Attempt to change email field in body",
+    "precondition": "Logged in as user",
+    "method": "PUT",
+    "endpoint": "/api/users/me",
+    "auth_role": "user",
+    "payload": {
+      "name": "Test User",
+      "email": "hacked@eshop.com",
+      "shipping_address": "123 Le Loi",
+      "phone": "0912345678"
+    },
+    "expected_status": 200,
+    "expected_rule": "Email remains unchanged per FR-04",
+    "audit_status": "VALID",
+    "audit_reason": "Verifies email immutability via profile API."
+  },
+  {
+    "id": "TC-API1-18",
+    "source": "AI",
+    "category": "Domain",
+    "title": "Special characters in address",
+    "precondition": "Logged in as user",
+    "method": "PUT",
+    "endpoint": "/api/users/me",
+    "auth_role": "user",
+    "payload": {
+      "name": "Nguyen Van A",
+      "shipping_address": "No. 12/3A, Ward 4 (Near Market)",
+      "phone": "0912345678"
+    },
+    "expected_status": 200,
+    "expected_rule": "Accepts punctuation in address",
+    "audit_status": "VALID",
+    "audit_reason": "Standard address punctuation."
+  },
+  {
+    "id": "TC-API1-19",
+    "source": "AI",
+    "category": "Domain",
+    "title": "Phone with spaces or dashes",
+    "precondition": "Logged in as user",
+    "method": "PUT",
+    "endpoint": "/api/users/me",
+    "auth_role": "user",
+    "payload": {
+      "name": "Nguyen Van A",
+      "shipping_address": "123 Le Loi",
+      "phone": "0912-345-678"
+    },
+    "expected_status": 400,
+    "expected_rule": "Rejects formatted phone with dashes",
+    "audit_status": "VALID",
+    "audit_reason": "Strict digits-only check."
+  },
+  {
+    "id": "TC-API1-20",
+    "source": "AI",
+    "category": "Domain",
+    "title": "Malformed JSON syntax",
+    "precondition": "Logged in as user",
+    "method": "PUT",
+    "endpoint": "/api/users/me",
+    "auth_role": "user",
+    "payload": "{bad_json",
+    "expected_status": 400,
+    "expected_rule": "Express body-parser returns 400 Bad Request",
+    "audit_status": "VALID",
+    "audit_reason": "Malformed JSON handling."
+  },
+  {
+    "id": "TC-API1-21",
+    "source": "AI",
+    "category": "Security",
+    "title": "Missing Authorization header (SEC-02)",
+    "precondition": "No token",
+    "method": "PUT",
+    "endpoint": "/api/users/me",
+    "auth_role": "none",
+    "payload": {
+      "name": "Hacker",
+      "shipping_address": "X",
+      "phone": "0912345678"
+    },
+    "expected_status": 401,
+    "expected_rule": "Returns 401 Unauthorized",
+    "audit_status": "VALID",
+    "audit_reason": "SEC-02 authentication check."
+  },
+  {
+    "id": "TC-API1-22",
+    "source": "AI",
+    "category": "Security",
+    "title": "Malformed Bearer token",
+    "precondition": "Invalid JWT",
+    "method": "PUT",
+    "endpoint": "/api/users/me",
+    "auth_role": "invalid_jwt",
+    "payload": {
+      "name": "Hacker",
+      "shipping_address": "X",
+      "phone": "0912345678"
+    },
+    "expected_status": 403,
+    "expected_rule": "Returns 403 Forbidden",
+    "audit_status": "VALID",
+    "audit_reason": "JWT signature verification check."
+  },
+  {
+    "id": "TC-API1-23",
+    "source": "AI",
+    "category": "Security",
+    "title": "SQL Injection in name field (SEC-05)",
+    "precondition": "Logged in as user",
+    "method": "PUT",
+    "endpoint": "/api/users/me",
+    "auth_role": "user",
+    "payload": {
+      "name": "'; DROP TABLE users; --",
+      "shipping_address": "123 Le Loi",
+      "phone": "0912345678"
+    },
+    "expected_status": 200,
+    "expected_rule": "Parameterized query stores literal string safely without DB corruption",
+    "audit_status": "VALID",
+    "audit_reason": "SEC-05 SQL injection resilience."
+  },
+  {
+    "id": "TC-API1-24",
+    "source": "AI",
+    "category": "Security",
+    "title": "XSS script tag in name field (SEC-04)",
+    "precondition": "Logged in as user",
+    "method": "PUT",
+    "endpoint": "/api/users/me",
+    "auth_role": "user",
+    "payload": {
+      "name": "<script>alert('xss')</script>",
+      "shipping_address": "123 Le Loi",
+      "phone": "0912345678"
+    },
+    "expected_status": 400,
+    "expected_rule": "Rejects or sanitizes raw HTML script tags",
+    "audit_status": "INCOMPLETE",
+    "audit_reason": "AI expected 200 blindly; noted SEC-04 sanitization requirement."
+  },
+  {
+    "id": "TC-API1-25",
+    "source": "AI",
+    "category": "Security",
+    "title": "SQL Injection in shipping_address",
+    "precondition": "Logged in as user",
+    "method": "PUT",
+    "endpoint": "/api/users/me",
+    "auth_role": "user",
+    "payload": {
+      "name": "Test User",
+      "shipping_address": "' OR '1'='1",
+      "phone": "0912345678"
+    },
+    "expected_status": 200,
+    "expected_rule": "Safely handled via parameterized SQL",
+    "audit_status": "VALID",
+    "audit_reason": "SEC-05 check on address."
+  },
+  {
+    "id": "TC-API1-26",
+    "source": "AI",
+    "category": "Security",
+    "title": "Role escalation attempt role='admin' (SEC-06)",
+    "precondition": "Logged in as regular user",
+    "method": "PUT",
+    "endpoint": "/api/users/me",
+    "auth_role": "user",
+    "payload": {
+      "name": "Test User",
+      "shipping_address": "123 Le Loi",
+      "phone": "0912345678",
+      "role": "admin"
+    },
+    "expected_status": 403,
+    "expected_rule": "Must NOT allow changing role from client (SEC-06); rejects or ignores role",
+    "audit_status": "VALID",
+    "audit_reason": "Critical SEC-06 privilege escalation test."
+  },
+  {
+    "id": "TC-API1-27",
+    "source": "AI",
+    "category": "Security",
+    "title": "Empty Bearer token after 'Bearer '",
+    "precondition": "Header 'Authorization: Bearer '",
+    "method": "PUT",
+    "endpoint": "/api/users/me",
+    "auth_role": "empty_bearer",
+    "payload": {
+      "name": "Test User",
+      "shipping_address": "123 Le Loi",
+      "phone": "0912345678"
+    },
+    "expected_status": 401,
+    "expected_rule": "Returns 401/403",
+    "audit_status": "VALID",
+    "audit_reason": "Empty token edge case."
+  },
+  {
+    "id": "TC-API1-28",
+    "source": "AI",
+    "category": "Security",
+    "title": "Tampered JWT payload with admin role",
+    "precondition": "Modified JWT signature",
+    "method": "PUT",
+    "endpoint": "/api/users/me",
+    "auth_role": "invalid_jwt",
+    "payload": {
+      "name": "Test User",
+      "shipping_address": "123 Le Loi",
+      "phone": "0912345678"
+    },
+    "expected_status": 403,
+    "expected_rule": "JWT signature verification fails with 403",
+    "audit_status": "VALID",
+    "audit_reason": "JWT integrity check."
+  },
+  {
+    "id": "TC-API1-29",
+    "source": "AI",
+    "category": "Schema",
+    "title": "Verify response JSON schema on 200 OK",
+    "precondition": "Logged in as user",
+    "method": "PUT",
+    "endpoint": "/api/users/me",
+    "auth_role": "user",
+    "payload": {
+      "name": "Test User",
+      "shipping_address": "123 Le Loi",
+      "phone": "0912345678"
+    },
+    "expected_status": 200,
+    "expected_rule": "Response has 'message' string field",
+    "audit_status": "VALID",
+    "audit_reason": "Schema validation on success."
+  },
+  {
+    "id": "TC-API1-30",
+    "source": "AI",
+    "category": "Schema",
+    "title": "Verify response Content-Type is application/json",
+    "precondition": "Logged in as user",
+    "method": "PUT",
+    "endpoint": "/api/users/me",
+    "auth_role": "user",
+    "payload": {
+      "name": "Test User",
+      "shipping_address": "123 Le Loi",
+      "phone": "0912345678"
+    },
+    "expected_status": 200,
+    "expected_rule": "Header Content-Type contains application/json",
+    "audit_status": "VALID",
+    "audit_reason": "Protocol header validation."
+  },
+  {
+    "id": "TC-API1-31",
+    "source": "AI",
+    "category": "Schema",
+    "title": "Verify error JSON schema on 401",
+    "precondition": "No token",
+    "method": "PUT",
+    "endpoint": "/api/users/me",
+    "auth_role": "none",
+    "payload": {
+      "name": "Test User",
+      "shipping_address": "123 Le Loi",
+      "phone": "0912345678"
+    },
+    "expected_status": 401,
+    "expected_rule": "Response contains 'error' string",
+    "audit_status": "VALID",
+    "audit_reason": "Error schema validation."
+  },
+  {
+    "id": "TC-API1-32",
+    "source": "AI",
+    "category": "StateTransition",
+    "title": "Persistence check: GET /api/users/me reflects updated fields",
+    "precondition": "After valid PUT",
+    "method": "PUT",
+    "endpoint": "/api/users/me",
+    "auth_role": "user",
+    "payload": {
+      "name": "Persisted User",
+      "shipping_address": "99 Tran Hung Dao",
+      "phone": "0988777666"
+    },
+    "expected_status": 200,
+    "expected_rule": "Subsequent GET /api/users/me returns updated values",
+    "audit_status": "VALID",
+    "audit_reason": "State persistence check."
+  },
+  {
+    "id": "TC-API1-33",
+    "source": "AI",
+    "category": "Domain",
+    "title": "Extra unknown fields in JSON body",
+    "precondition": "Logged in as user",
+    "method": "PUT",
+    "endpoint": "/api/users/me",
+    "auth_role": "user",
+    "payload": {
+      "name": "Test User",
+      "shipping_address": "123 Le Loi",
+      "phone": "0912345678",
+      "unknownField": "xyz"
+    },
+    "expected_status": 200,
+    "expected_rule": "Ignores unknown fields safely",
+    "audit_status": "VALID",
+    "audit_reason": "Mass assignment resilience."
+  },
+  {
+    "id": "TC-API1-34",
+    "source": "AI",
+    "category": "Domain",
+    "title": "Wrong HTTP method GET on update payload",
+    "precondition": "Logged in as user",
+    "method": "GET",
+    "endpoint": "/api/users/me",
+    "auth_role": "user",
+    "payload": null,
+    "expected_status": 200,
+    "expected_rule": "GET returns user profile without mutating data",
+    "audit_status": "INVALID",
+    "audit_reason": "AI confused GET /api/users/me as negative test for PUT; marked INVALID."
+  },
+  {
+    "id": "TC-API1-35",
+    "source": "AI",
+    "category": "Domain",
+    "title": "Very long shipping_address (1000 chars)",
+    "precondition": "Logged in as user",
+    "method": "PUT",
+    "endpoint": "/api/users/me",
+    "auth_role": "user",
+    "payload": {
+      "name": "Test User",
+      "shipping_address": "Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr Addr ",
+      "phone": "0912345678"
+    },
+    "expected_status": 400,
+    "expected_rule": "Rejects excessively long address",
+    "audit_status": "INCOMPLETE",
+    "audit_reason": "Added missing length boundary assertion."
+  },
+  {
+    "id": "TC-API1-36",
+    "source": "Human-Extended",
+    "category": "Security",
+    "title": "Verify role escalation persistence: PUT role='admin' then access GET /api/admin/users",
+    "precondition": "Logged in as regular user",
+    "method": "PUT",
+    "endpoint": "/api/users/me",
+    "auth_role": "user",
+    "payload": {
+      "name": "Test User",
+      "shipping_address": "123 Le Loi",
+      "phone": "0912345678",
+      "role": "admin"
+    },
+    "expected_status": 403,
+    "expected_rule": "User must stay role='user' and NOT gain admin access",
+    "audit_status": "EXTENDED",
+    "audit_reason": "AI only checked single request; missed verifying actual privilege escalation exploit chain."
+  },
+  {
+    "id": "TC-API1-37",
+    "source": "Human-Extended",
+    "category": "Security",
+    "title": "Attempt role escalation with uppercase 'ADMIN' or 'superadmin'",
+    "precondition": "Logged in as regular user",
+    "method": "PUT",
+    "endpoint": "/api/users/me",
+    "auth_role": "user",
+    "payload": {
+      "name": "Test User",
+      "shipping_address": "123 Le Loi",
+      "phone": "0912345678",
+      "role": "ADMIN"
+    },
+    "expected_status": 403,
+    "expected_rule": "Rejects any role modification regardless of casing",
+    "audit_status": "EXTENDED",
+    "audit_reason": "AI only tested exact 'admin' string."
+  },
+  {
+    "id": "TC-API1-38",
+    "source": "Human-Extended",
+    "category": "Security",
+    "title": "Attempt IDOR via id field in body (id: 1 for admin)",
+    "precondition": "Logged in as regular user (id=2)",
+    "method": "PUT",
+    "endpoint": "/api/users/me",
+    "auth_role": "user",
+    "payload": {
+      "id": 1,
+      "name": "Hijacked Admin",
+      "shipping_address": "123 Le Loi",
+      "phone": "0912345678"
+    },
+    "expected_status": 200,
+    "expected_rule": "Must only update req.user.id from JWT, never body.id",
+    "audit_status": "EXTENDED",
+    "audit_reason": "AI missed body IDOR injection test."
+  },
+  {
+    "id": "TC-API1-39",
+    "source": "Human-Extended",
+    "category": "Security",
+    "title": "Verify GET /api/users/me does not leak password hash/plaintext (SEC-01)",
+    "precondition": "Logged in as user",
+    "method": "GET",
+    "endpoint": "/api/users/me",
+    "auth_role": "user",
+    "payload": null,
+    "expected_status": 200,
+    "expected_rule": "Response should not expose user password",
+    "audit_status": "EXTENDED",
+    "audit_reason": "AI missed SEC-01 sensitive data exposure check on profile response."
+  },
+  {
+    "id": "TC-API1-40",
+    "source": "Human-Extended",
+    "category": "Domain",
+    "title": "Update profile with empty string role=''",
+    "precondition": "Logged in as user",
+    "method": "PUT",
+    "endpoint": "/api/users/me",
+    "auth_role": "user",
+    "payload": {
+      "name": "Test User",
+      "shipping_address": "123 Le Loi",
+      "phone": "0912345678",
+      "role": ""
+    },
+    "expected_status": 200,
+    "expected_rule": "Empty role must not corrupt user role",
+    "audit_status": "EXTENDED",
+    "audit_reason": "AI missed falsy-check edge case on role parameter."
+  }
+]
