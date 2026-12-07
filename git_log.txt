@@ -1,0 +1,131 @@
+commit b4ac90f40073cc1c09961e869a57a83abc666ed5
+Author: 23120225 <giacuong.0023@gmail.com>
+Date:   Mon Dec 7 23:37:08 2026 +0700
+
+    feat(skill): add AI-driven API test generator skill, pseudocode, and self-drawn architecture diagram
+
+ agent_skill/SKILL.md                         |  75 ++++++++++++++++++
+ agent_skill/api_test_generator_pseudocode.py | 114 +++++++++++++++++++++++++++
+ agent_skill/architecture-diagram.png         | Bin 0 -> 85787 bytes
+ 3 files changed, 189 insertions(+)
+
+commit b28fc4ee97056d44934a4e498b3ca4df3bd8c7d3
+Author: 23120225 <giacuong.0023@gmail.com>
+Date:   Mon Dec 7 22:40:07 2026 +0700
+
+    docs(cicd): finalize CI/CD report with pass/fail GitHub Actions screenshots
+
+ cicd/cicd_report.md                |  14 ++++++++------
+ evidence/screenshots/cicd_fail.png | Bin 0 -> 118837 bytes
+ evidence/screenshots/cicd_pass.png | Bin 0 -> 119956 bytes
+ 3 files changed, 8 insertions(+), 6 deletions(-)
+
+commit f882a897ace66eb8f05c28dbd17564ae0b98f8d4
+Author: 23120225 <giacuong.0023@gmail.com>
+Date:   Mon Dec 7 21:08:45 2026 +0700
+
+    test(ci): enable TC-API3-37 to demonstrate CI failure detection (1 failing test)
+
+ cicd/cicd_report.md                            |  4 +-
+ postman/HW06_CICD_Gate.postman_collection.json | 79 ++++++++++++++++++++++++++
+ 2 files changed, 81 insertions(+), 2 deletions(-)
+
+commit e6d9620e62d8c2271bbcc5586327b5437e662dfa
+Author: 23120225 <giacuong.0023@gmail.com>
+Date:   Mon Dec 7 21:06:13 2026 +0700
+
+    ci: add GitHub Actions workflow and passing Newman gate suite
+
+ .github/workflows/api-tests.yml                |  68 +++++
+ cicd/cicd_report.md                            |  42 +++
+ postman/HW06_CICD_Gate.postman_collection.json | 389 +++++++++++++++++++++++++
+ 3 files changed, 499 insertions(+)
+
+commit b0d835c04e7d589437cd9eacc2cf9c415b79b874
+Author: 23120225 <giacuong.0023@gmail.com>
+Date:   Mon Dec 7 17:00:08 2026 +0700
+
+    docs(bugs): link all 8 live GitHub issues (#141-#148) in bug report
+
+ bug_report/bug_report.md | 16 ++++++++--------
+ 1 file changed, 8 insertions(+), 8 deletions(-)
+
+commit 77e2cc6f489c583ef7c494e88135363d1f0911e3
+Author: 23120225 <giacuong.0023@gmail.com>
+Date:   Mon Dec 7 16:12:25 2026 +0700
+
+    test(newman): add Newman execution report, evidence screenshots, and bug report
+
+ bug_report/bug_report.md                           |    34 +
+ evidence/screenshots/newman_run_output.png         |   Bin 0 -> 33128 bytes
+ .../postman_console_student_23120225.png           |   Bin 0 -> 44846 bytes
+ results/newman/newman_report.html                  | 12817 ++++++++++
+ results/newman/newman_summary.json                 | 24423 +++++++++++++++++++
+ 5 files changed, 37274 insertions(+)
+
+commit d7a156959a34108c92a7afc6783db7eba4588daa
+Author: 23120225 <giacuong.0023@gmail.com>
+Date:   Mon Dec 7 16:12:24 2026 +0700
+
+    feat(postman): add Postman collection with X-Student-Id script and local environment
+
+ ...HW06_EShop_API_23120225.postman_collection.json | 2102 ++++++++++++++++++++
+ postman/eshop_local.postman_environment.json       |   85 +
+ 2 files changed, 2187 insertions(+)
+
+commit 7564694340234f87ae3fff537946466fa746f9f5
+Author: 23120225 <giacuong.0023@gmail.com>
+Date:   Mon Dec 7 12:34:23 2026 +0700
+
+    docs(tcs): export audited 120-TC matrix and summary to Excel workbook
+
+ test_cases/HW06_TestCases_23120225.xlsx | Bin 0 -> 21266 bytes
+ 1 file changed, 0 insertions(+), 0 deletions(-)
+
+commit 7e044e6a25e23cd195d77729a304d18a75704242
+Author: 23120225 <giacuong.0023@gmail.com>
+Date:   Mon Dec 7 12:34:23 2026 +0700
+
+    feat(tcs): generate, audit, and extend 40 test cases for API 3 (PUT /api/admin/orders/:id/status)
+
+ test_cases/api3_order_status_tcs.json | 679 ++++++++++++++++++++++++++++++++++
+ test_cases/api3_order_status_tcs.md   |  47 +++
+ 2 files changed, 726 insertions(+)
+
+commit 82a0481be99e5c8ca126c93a09ae4c9228827b79
+Author: 23120225 <giacuong.0023@gmail.com>
+Date:   Mon Dec 7 12:34:23 2026 +0700
+
+    feat(tcs): generate, audit, and extend 40 test cases for API 2 (POST /api/apply-coupon)
+
+ test_cases/api2_apply_coupon_tcs.json | 754 ++++++++++++++++++++++++++++++++++
+ test_cases/api2_apply_coupon_tcs.md   |  47 +++
+ 2 files changed, 801 insertions(+)
+
+commit 15bf9c1c9c85345039337186467b33a24e0d6e94
+Author: 23120225 <giacuong.0023@gmail.com>
+Date:   Mon Dec 7 12:34:22 2026 +0700
+
+    feat(tcs): generate, audit, and extend 40 test cases for API 1 (PUT /api/users/me)
+
+ test_cases/api1_users_me_tcs.json | 751 ++++++++++++++++++++++++++++++++++++++
+ test_cases/api1_users_me_tcs.md   |  47 +++
+ 2 files changed, 798 insertions(+)
+
+commit b9a7d709b5ced53b624d79335f7e1cc24b766ecb
+Author: 23120225 <giacuong.0023@gmail.com>
+Date:   Sun Dec 6 00:37:21 2026 +0700
+
+    chore: initial HW06 Git repository and directory structure
+
+ .gitignore                      | 11 +++++++++++
+ agent_skill/.gitkeep            |  0
+ ai_report/.gitkeep              |  0
+ bug_report/screenshots/.gitkeep |  0
+ cicd/.gitkeep                   |  0
+ evidence/screenshots/.gitkeep   |  0
+ postman/.gitkeep                |  0
+ report/.gitkeep                 |  0
+ results/newman/.gitkeep         |  0
+ test_cases/.gitkeep             |  0
+ 10 files changed, 11 insertions(+)
