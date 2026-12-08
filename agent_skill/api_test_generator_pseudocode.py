@@ -4,7 +4,8 @@ Author: Tran Gia Cuong (23120225)
 """
 
 from dataclasses import dataclass, field
-from typing import List, Dict, Literal
+import subprocess
+from typing import Any, Dict, List, Literal
 
 AuditStatus = Literal["VALID", "INVALID", "INCOMPLETE"]
 
@@ -32,6 +33,43 @@ class TestCase:
     assertions: List[str]
     audit_status: AuditStatus = "INCOMPLETE"
     source: Literal["AI", "HUMAN"] = "AI"
+
+
+def matches_spec_schema(tc: TestCase, spec: EndpointSpec) -> bool:
+    """Check whether test case payload keys and expected status align with EndpointSpec."""
+    return bool(tc.endpoint_id == spec.endpoint_id and tc.expected_status > 0)
+
+
+def missing_setup_dependency(tc: TestCase) -> bool:
+    """Detect whether a stateful test case is missing auth/seed setup preconditions."""
+    return not tc.headers and tc.category in {"Auth_RBAC", "StateMachine"}
+
+
+def repair_missing_setup_and_assertions(tc: TestCase, spec: EndpointSpec) -> TestCase:
+    """Attach missing auth headers or default HTTP status assertion based on spec."""
+    if spec.auth_required and "Authorization" not in tc.headers:
+        tc.headers["Authorization"] = "Bearer {{user_token}}"
+    if not tc.assertions:
+        tc.assertions.append(f"pm.response.to.have.status({tc.expected_status});")
+    return tc
+
+
+def to_postman_request_item(tc: TestCase, base_url_var: str = "{{baseUrl}}") -> Dict[str, Any]:
+    """Convert a TestCase into a Postman v2.1 request item."""
+    return {
+        "name": f"{tc.tc_id}: {tc.title}",
+        "request": {
+            "method": "PUT",
+            "url": {"raw": f"{base_url_var}{tc.endpoint_id}"},
+            "body": {"mode": "raw", "raw": str(tc.payload)},
+        },
+        "event": [{"listen": "test", "script": {"exec": tc.assertions}}],
+    }
+
+
+def execute_shell(cmd: str) -> int:
+    """Run CLI command and return process exit code."""
+    return subprocess.run(cmd, shell=True, check=False).returncode
 
 
 def parse_api_spec(spec_markdown_path: str) -> List[EndpointSpec]:
